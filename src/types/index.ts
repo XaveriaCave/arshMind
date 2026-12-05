@@ -31,6 +31,8 @@ export interface UserProfile {
   commitments: string[];
   timelineUrgency: string;
   extraContext: string;
+  phone?: string;
+  bio?: string;
   isPro?: boolean;
   createdAt?: any;
   updatedAt?: any;

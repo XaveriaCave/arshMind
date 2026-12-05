@@ -118,19 +118,35 @@ export default function ScenarioExplorer({
          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500 opacity-[0.03] pointer-events-none"
             style={{ clipPath: "polygon(100% 0, 100% 100%, 0 0)" }} />
 
-         {/* Close / deselect button */}
-         <button
-            type="button"
-            onClick={() => setExpandedId(null)}
-            title="Close details"
-            className="absolute top-4 right-4 z-10 p-2 hud-clickable-pill text-slate-400 hover:text-white"
-         >
-            <X size={14} />
-         </button>
+         {/* Top Action Bar: Set Active Vector / Status + Close button */}
+         <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-white/10 relative z-10">
+            <button
+               type="button"
+               onClick={() => onSelect(s.id)}
+               disabled={activeScenarioId === s.id}
+               className={cn(
+                  "px-6 py-3 uppercase text-[10px] font-mono font-bold tracking-[0.2em] transition-all duration-300 border-geom",
+                  activeScenarioId === s.id
+                     ? "bg-white/5 text-slate-500 cursor-default border-white/10"
+                     : "bg-emerald-500 text-black shadow-[0_6px_20px_rgba(16,185,129,0.25)] border-emerald-400 hover:scale-[1.02] active:scale-95 cursor-pointer"
+               )}
+            >
+               {activeScenarioId === s.id ? "Status: Active" : "Set Active Vector"}
+            </button>
+
+            <button
+               type="button"
+               onClick={() => setExpandedId(null)}
+               title="Close details"
+               className="p-2 hud-clickable-pill text-slate-400 hover:text-white ml-auto"
+            >
+               <X size={14} />
+            </button>
+         </div>
 
          <div className="space-y-10">
             {/* Header */}
-            <div className="flex flex-col xl:flex-row justify-between gap-8 pr-8">
+            <div className="flex flex-col xl:flex-row justify-between gap-8">
                <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-5 mb-6">
                      <div className="w-14 h-14 sm:w-16 sm:h-16 bg-black border border-white/10 flex items-center justify-center text-3xl sm:text-4xl shrink-0">
@@ -340,21 +356,6 @@ export default function ScenarioExplorer({
                </div>
             )}
 
-            {/* Select Vector button */}
-            <div className="pt-8 border-t border-white/5 flex justify-end">
-               <button
-                  onClick={() => onSelect(s.id)}
-                  disabled={activeScenarioId === s.id}
-                  className={cn(
-                     "px-10 py-4 uppercase text-[10px] font-mono font-bold tracking-[0.3em] transition-all duration-500 border-geom",
-                     activeScenarioId === s.id
-                        ? "bg-white/5 text-slate-600 cursor-default border-white/5"
-                        : "bg-emerald-500 text-black shadow-[0_10px_30px_rgba(16,185,129,0.2)] border-emerald-400 hover:scale-105 active:scale-95 cursor-pointer"
-                  )}
-               >
-                  {activeScenarioId === s.id ? "Status: Active" : "Set Active Vector"}
-               </button>
-            </div>
          </div>
       </motion.div>
    );
