@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
   // In Vite, loadEnv loads variables from .env files
   const env = loadEnv(mode, '.', '');
   return {
+    base: process.env.VITE_BASE_PATH || './',
     plugins: [react(), tailwindcss()],
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
