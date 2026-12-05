@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Scenario, ActionTask, UserProfile } from "../../types";
 import { cn } from "../../lib/utils";
 import {
-  CheckCircle2, Circle, Lock, Zap, TrendingUp, Brain,
+  CheckCircle2, Circle, Zap, TrendingUp, Brain,
   Users, Heart, Briefcase, DollarSign, AlertTriangle,
   ChevronDown, ChevronRight, Calendar, Target, Shield,
   Rocket, Globe, Clock,
@@ -412,7 +412,7 @@ export default function ActionPlan({
             </div>
             <p className="text-slate-300 text-sm font-medium max-w-lg leading-relaxed">
               Initialize this vector to begin tracking. Once activated, your progress syncs to the cloud.
-              Switching vectors later is a Pro feature.
+              You can switch vectors anytime; dynamic AI path recalibration requires Pro.
             </p>
           </div>
           <button
@@ -427,29 +427,20 @@ export default function ActionPlan({
       ) : (
         <div className="p-5 border-geom border-white/10 bg-[#0F1115] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-[9px] font-mono uppercase tracking-widest text-slate-500">
-            <Lock size={12} className="text-amber-500" />
-            <span>Switching vectors requires <span className="text-amber-400">Pro</span></span>
+            <Rocket size={12} className="text-emerald-500 shrink-0" />
+            <span>Switch active vector <span className="text-slate-600">// FREE</span></span>
           </div>
-          {!profile.isPro ? (
-            <button
-              onClick={onNavigateToUpgrade}
-              className="px-5 py-2.5 hud-clickable-pill text-amber-500 font-mono text-[9px] uppercase tracking-widest flex items-center gap-2"
-            >
-              <Zap size={10} /> Unlock Pro
-            </button>
-          ) : (
-            <div className="flex flex-wrap gap-2.5">
-              {scenarios.filter(s => s.id !== activeScenarioId).map(s => (
-                <button
-                  key={s.id}
-                  onClick={() => setConfirmSwitch(s.id)}
-                  className="px-4 py-2 hud-clickable-pill text-slate-500 hover:text-emerald-500 font-mono text-[9px] uppercase tracking-widest flex items-center gap-2"
-                >
-                  {getScenarioIcon(s.id)} {s.title}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-2.5">
+            {scenarios.filter(s => s.id !== activeScenario.id).map(s => (
+              <button
+                key={s.id}
+                onClick={() => setConfirmSwitch(s.id)}
+                className="px-4 py-2 hud-clickable-pill text-slate-500 hover:text-emerald-500 font-mono text-[9px] uppercase tracking-widest flex items-center gap-2"
+              >
+                {getScenarioIcon(s.id)} {s.title}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -615,15 +606,17 @@ export default function ActionPlan({
               })()}
               <div className="flex justify-end gap-3 font-mono text-[9px] uppercase">
                 <button
+                  type="button"
                   onClick={() => setConfirmSwitch(null)}
-                  className="px-5 py-2.5 border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-all tracking-widest"
+                  className="px-5 py-2.5 hud-clickable-pill text-slate-400 hover:text-white tracking-widest"
                 >
                   Cancel
                 </button>
                 <button
+                  type="button"
                   onClick={handleConfirmSwitch}
                   disabled={saving}
-                  className="px-6 py-2.5 bg-amber-500 text-black hover:bg-amber-600 disabled:opacity-50 font-bold transition-all tracking-widest"
+                  className="px-6 py-2.5 rounded-lg bg-amber-500 text-black hover:bg-amber-600 disabled:opacity-50 font-bold transition-all tracking-widest cursor-pointer shadow-[0_4px_12px_rgba(245,158,11,0.25)]"
                 >
                   {saving ? "Switching..." : "Confirm Switch"}
                 </button>

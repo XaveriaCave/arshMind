@@ -33,12 +33,28 @@ const EXTENDED_ONLY_KEYS = new Set([
   "workMode",
 ]);
 
+function stripUndefinedDeep<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map(stripUndefinedDeep) as unknown as T;
+  }
+  if (value !== null && typeof value === "object") {
+    const result: Record<string, any> = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (v !== undefined) {
+        result[k] = stripUndefinedDeep(v);
+      }
+    }
+    return result as T;
+  }
+  return value;
+}
+
 function sanitizeForFirestore(data: Record<string, any>): Record<string, any> {
   const clean: Record<string, any> = {};
   for (const [key, value] of Object.entries(data)) {
     if (EXTENDED_ONLY_KEYS.has(key)) continue;
     if (value === undefined) continue;
-    clean[key] = value;
+    clean[key] = stripUndefinedDeep(value);
   }
   return clean;
 }
@@ -276,7 +292,7 @@ export default function App() {
     const scPath = `users/${uid}/scenarios/latest`;
     try {
       await setDoc(doc(db, "users", uid, "scenarios", "latest"), {
-        scenarios: newScenarios,
+        scenarios: stripUndefinedDeep(newScenarios),
         updatedAt: serverTimestamp(),
       });
     } catch (err) {
@@ -548,11 +564,14 @@ export default function App() {
       if (s.id !== scenarioId) return s;
       return {
         ...s,
-        actionPlan: (s.actionPlan ?? []).map(t =>
-          t.id === taskId
-            ? { ...t, completedAt: t.completedAt ? undefined : new Date().toISOString() }
-            : t
-        ),
+        actionPlan: (s.actionPlan ?? []).map(t => {
+          if (t.id !== taskId) return t;
+          if (t.completedAt) {
+            const { completedAt: _removed, ...rest } = t;
+            return rest;
+          }
+          return { ...t, completedAt: new Date().toISOString() };
+        }),
       };
     });
     setScenarios(updatedScenarios);
@@ -568,20 +587,25 @@ export default function App() {
       s.id === scenarioId ? { ...s, initializedAt: now } : s
     );
     setScenarios(updatedScenarios);
+    await handleUpdateSettings({ ...settings, activeScenarioId: scenarioId });
     if (user) await persistScenarios(updatedScenarios, user.uid);
   };
 
   /**
-   * Switch active vector (Pro): clear old initializedAt, set new one, persist.
+   * Switch active vector: clear old initializedAt, set new one, update activeScenarioId, persist.
    */
   const handleSwitchVector = async (fromId: string, toId: string) => {
     const now = new Date().toISOString();
     const updatedScenarios = scenarios.map(s => {
-      if (s.id === fromId) return { ...s, initializedAt: undefined };
+      if (s.id === fromId) {
+        const { initializedAt: _removed, ...rest } = s as Scenario & { initializedAt?: string };
+        return rest as Scenario;
+      }
       if (s.id === toId) return { ...s, initializedAt: now };
       return s;
     });
     setScenarios(updatedScenarios);
+    await handleUpdateSettings({ ...settings, activeScenarioId: toId });
     if (user) await persistScenarios(updatedScenarios, user.uid);
   };
 
