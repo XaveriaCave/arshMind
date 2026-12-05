@@ -118,7 +118,11 @@ export default function Dashboard({
 
         <div className="flex-1 p-6 lg:p-12 overflow-y-auto no-scrollbar">
           {activeTab === "timeline" && (
-            <TimelineView profile={profile} scenario={activeScenario} />
+            <TimelineView
+              profile={profile}
+              scenario={activeScenario}
+              onConfigureProfile={onEditProfile}
+            />
           )}
 
           {activeTab === "scenarios" && (

@@ -489,20 +489,20 @@ export default function BootScreen({ onComplete }: { onComplete: () => void }) {
       </AnimatePresence>
 
       {/* Boot Rings */}
-      <div className="relative mb-6 w-36 h-36 flex items-center justify-center shrink-0">
-        <div className="absolute w-32 h-32 rounded-full border-2 border-emerald-500/10 animate-[spin_10s_linear_infinite]" />
-        <div className="absolute w-26 h-26 rounded-full border-2 border-dashed border-emerald-500/20 animate-[spin_15s_linear_infinite_reverse]" />
+      <div className="relative mb-6 w-44 h-44 flex items-center justify-center shrink-0">
+        <div className="absolute w-40 h-40 rounded-full border-2 border-emerald-500/10 animate-[spin_10s_linear_infinite]" />
+        <div className="absolute w-33 h-33 rounded-full border-2 border-dashed border-emerald-500/20 animate-[spin_15s_linear_infinite_reverse]" />
         <motion.div
           animate={{ scale: [0.95, 1.05, 0.95], opacity: [0.4, 0.8, 0.4] }}
           transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute w-24 h-24 rounded-full border-2 border-emerald-500/30 flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.08)]"
+          className="absolute w-30 h-30 rounded-full border-2 border-emerald-500/30 flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.08)]"
         />
         <motion.div
           animate={{ scale: [0.9, 1.1, 0.9], opacity: [0.6, 0.9, 0.6] }}
           transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
-          className="absolute w-18 h-18 rounded-full border-2 border-dashed border-emerald-500/40"
+          className="absolute w-22 h-22 rounded-full border-2 border-dashed border-emerald-500/40"
         />
-        <div className="text-emerald-500 text-lg font-mono relative z-10 drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]">
+        <div className="text-emerald-500 text-2xl font-mono relative z-10 drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]">
           ◆
         </div>
       </div>

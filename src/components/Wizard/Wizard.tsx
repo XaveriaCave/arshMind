@@ -9,8 +9,11 @@ import {
 import { Check, ChevronLeft, ChevronRight, Lock, AlertCircle } from "lucide-react";
 
 // ── Mandatory field definitions per step ────────────────────────────────────
-// Each entry is a profile key that must be non-empty/non-zero to proceed.
-const REQUIRED_PER_STEP: Record<number, { key: keyof UserProfile; label: string }[]> = {
+// Each entry is a profile key that must be provided to proceed.
+const REQUIRED_PER_STEP: Record<
+  number,
+  { key: keyof UserProfile; label: string; allowZero?: boolean }[]
+> = {
   1: [
     { key: "name", label: "Operative Name" },
     { key: "age", label: "Current Age" },
@@ -20,14 +23,14 @@ const REQUIRED_PER_STEP: Record<number, { key: keyof UserProfile; label: string 
   ],
   2: [
     { key: "jobTitle", label: "Primary Designation" },
-    { key: "salary", label: "Base Compensation" },
+    { key: "salary", label: "Base Compensation", allowZero: true },
     { key: "industry", label: "Sector" },
     { key: "employmentType", label: "Employment Protocol" },
   ],
   3: [
-    { key: "takeHomeIncome", label: "Net Inflow (Monthly)" },
-    { key: "monthlyExpenses", label: "Burn Rate (Monthly)" },
-    { key: "monthlySavings", label: "Monthly Retention" },
+    { key: "takeHomeIncome", label: "Net Inflow (Monthly)", allowZero: true },
+    { key: "monthlyExpenses", label: "Burn Rate (Monthly)", allowZero: true },
+    { key: "monthlySavings", label: "Monthly Retention", allowZero: true },
   ],
   4: [],  // Assets optional
   5: [],  // Goals optional
@@ -36,6 +39,65 @@ const REQUIRED_PER_STEP: Record<number, { key: keyof UserProfile; label: string 
   ],
   7: [],  // Constraints optional
 };
+
+interface RangePreset {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+}
+
+const AGE_PRESETS: RangePreset[] = [
+  { label: "18–22", value: 20, min: 16, max: 22 },
+  { label: "23–27", value: 25, min: 23, max: 27 },
+  { label: "28–34", value: 30, min: 28, max: 34 },
+  { label: "35–44", value: 38, min: 35, max: 44 },
+  { label: "45+", value: 48, min: 45, max: 70 },
+];
+
+const EXPERIENCE_PRESETS: RangePreset[] = [
+  { label: "0 · Fresher", value: 0, min: 0, max: 0.99 },
+  { label: "1–2 yrs", value: 1, min: 1, max: 2.99 },
+  { label: "3–5 yrs", value: 4, min: 3, max: 5.99 },
+  { label: "6–10 yrs", value: 8, min: 6, max: 10.99 },
+  { label: "10+ yrs", value: 12, min: 11, max: Infinity },
+];
+
+const SAVINGS_PRESETS: RangePreset[] = [
+  { label: "₹0", value: 0, min: 0, max: 0 },
+  { label: "₹10K", value: 10000, min: 1, max: 19999 },
+  { label: "₹25K", value: 25000, min: 20000, max: 49999 },
+  { label: "₹50K", value: 50000, min: 50000, max: 99999 },
+  { label: "₹1L+", value: 100000, min: 100000, max: Infinity },
+];
+
+const LIQUID_PRESETS: RangePreset[] = [
+  { label: "₹0", value: 0, min: 0, max: 0 },
+  { label: "₹50K", value: 50000, min: 1, max: 99999 },
+  { label: "₹2L", value: 200000, min: 100000, max: 499999 },
+  { label: "₹5L", value: 500000, min: 500000, max: 1499999 },
+  { label: "₹15L+", value: 1500000, min: 1500000, max: Infinity },
+];
+
+const RUNWAY_PRESETS: RangePreset[] = [
+  { label: "0 mo", value: 0, min: 0, max: 0 },
+  { label: "1–3 mo", value: 2, min: 1, max: 3 },
+  { label: "4–6 mo", value: 6, min: 4, max: 6 },
+  { label: "7–12 mo", value: 9, min: 7, max: 12 },
+  { label: "12+ mo", value: 18, min: 13, max: Infinity },
+];
+
+const DEPENDENTS_PRESETS: RangePreset[] = [
+  { label: "0 · Solo", value: 0, min: 0, max: 0 },
+  { label: "1", value: 1, min: 1, max: 1 },
+  { label: "2", value: 2, min: 2, max: 2 },
+  { label: "3", value: 3, min: 3, max: 3 },
+  { label: "4+", value: 4, min: 4, max: Infinity },
+];
+
+const ZERO_PRESET: RangePreset[] = [
+  { label: "₹0 · None", value: 0, min: 0, max: 0 },
+];
 
 // Employment types that trigger contextual fields
 const SELF_EMPLOYMENT_TYPES = ["Self-employed", "Business owner", "Freelance"];
@@ -100,11 +162,21 @@ interface ExtendedProfile extends Partial<UserProfile> {
   monthlyRevenue?: number;
 }
 
-function isFieldEmpty(value: any): boolean {
+function isFieldEmpty(value: any, allowZero = false): boolean {
   if (value === undefined || value === null) return true;
   if (typeof value === "string" && value.trim() === "") return true;
-  if (typeof value === "number" && (value === 0 || isNaN(value))) return true;
+  if (typeof value === "number") {
+    if (Number.isNaN(value)) return true;
+    if (!allowZero && value === 0) return true;
+  }
   return false;
+}
+
+function parseNumericInput(raw: string, clampZero = true): number | undefined {
+  if (raw.trim() === "") return undefined;
+  const num = Number(raw);
+  if (Number.isNaN(num)) return undefined;
+  return clampZero && num < 0 ? 0 : num;
 }
 
 export default function Wizard({
@@ -156,8 +228,11 @@ export default function Wizard({
     const required = REQUIRED_PER_STEP[step] || [];
     const missing: string[] = [];
     for (const field of required) {
-      if (isFieldEmpty((profile as any)[field.key])) {
+      const val = (profile as any)[field.key];
+      if (isFieldEmpty(val, field.allowZero)) {
         missing.push(field.label);
+      } else if (field.key === "age" && (Number(val) < 16 || Number(val) > 70)) {
+        missing.push("Current Age (16–70)");
       }
     }
     return missing;
@@ -346,16 +421,24 @@ export default function Wizard({
                       onChange={v => updateProfile({ name: v })}
                       placeholder="IDENTIFY YOURSELF"
                     />
-                    <div className="grid grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <HUDInput
                         label="Current Age"
                         required
                         type="number"
                         value={profile.age}
-                        onChange={v => updateProfile({ age: Number(v) })}
+                        onChange={v => updateProfile({ age: parseNumericInput(v) })}
                         placeholder="25"
                         min={16}
                         max={70}
+                        presets={AGE_PRESETS}
+                        onPresetSelect={v => updateProfile({ age: v })}
+                        getRangeTag={v =>
+                          v <= 22 ? "EARLY_STAGE" :
+                          v <= 27 ? "LAUNCH_WINDOW" :
+                          v <= 34 ? "GROWTH_PHASE" :
+                          v <= 44 ? "PEAK_LEVERAGE" : "CAPITAL_PRESERVE"
+                        }
                       />
                       <HUDInput
                         label="Location / City"
@@ -396,9 +479,18 @@ export default function Wizard({
                       label="Years of Experience"
                       type="number"
                       value={profile.experience}
-                      onChange={v => updateProfile({ experience: Number(v) })}
-                      placeholder="5"
+                      onChange={v => updateProfile({ experience: parseNumericInput(v) })}
+                      placeholder="0"
                       min={0}
+                      step={0.5}
+                      presets={EXPERIENCE_PRESETS}
+                      onPresetSelect={v => updateProfile({ experience: v })}
+                      getRangeTag={v =>
+                        v < 1 ? "FRESHER_BASELINE" :
+                        v < 3 ? "JUNIOR_TRACK" :
+                        v < 6 ? "MID_LEVEL" :
+                        v < 11 ? "SENIOR_TIER" : "VETERAN_EXEC"
+                      }
                     />
                     <div className="space-y-3">
                       <div className="flex justify-between items-center text-slate-400 font-mono text-[10px] tracking-widest uppercase mb-1">
@@ -411,14 +503,14 @@ export default function Wizard({
                         </span>
                       </div>
                       <HUDSlider
-                        min={100000}
+                        min={0}
                         max={10000000}
                         step={50000}
-                        value={profile.salary || 0}
+                        value={profile.salary ?? 0}
                         onChange={v => updateProfile({ salary: v })}
                       />
                       <div className="flex justify-between text-[8px] font-mono text-slate-700 uppercase tracking-widest">
-                        <span>₹1L</span>
+                        <span>₹0</span>
                         <span>₹1Cr</span>
                       </div>
                     </div>
@@ -587,47 +679,75 @@ export default function Wizard({
                     <HUDInput
                       label="Liquid Balance (Bank)"
                       type="number"
+                      min={0}
                       value={profile.bankBalance}
-                      onChange={v => updateProfile({ bankBalance: Number(v) })}
-                      placeholder="Total liquid savings"
+                      onChange={v => updateProfile({ bankBalance: parseNumericInput(v) })}
+                      placeholder="0"
+                      presets={LIQUID_PRESETS}
+                      onPresetSelect={v => updateProfile({ bankBalance: v })}
+                      getRangeTag={v =>
+                        v === 0 ? "ZERO_LIQUIDITY" :
+                        v < 100000 ? "STARTER_BUFFER" :
+                        v < 500000 ? "MODERATE_RESERVE" : "STRONG_LIQUIDITY"
+                      }
                     />
                     <HUDInput
                       label="Monthly Retention (Savings)"
                       required
                       type="number"
+                      min={0}
                       value={profile.monthlySavings}
-                      onChange={v => updateProfile({ monthlySavings: Number(v) })}
-                      placeholder="How much you save/mo"
+                      onChange={v => updateProfile({ monthlySavings: parseNumericInput(v) })}
+                      placeholder="0"
+                      presets={SAVINGS_PRESETS}
+                      onPresetSelect={v => updateProfile({ monthlySavings: v })}
+                      getRangeTag={v => {
+                        if (profile.takeHomeIncome && profile.takeHomeIncome > 0) {
+                          const pct = Math.round((v / profile.takeHomeIncome) * 100);
+                          return `${pct}%_RATE`;
+                        }
+                        return v === 0 ? "BREAK_EVEN" : v < 20000 ? "BASELINE_SAVE" : "HIGH_ACCUMULATION";
+                      }}
                     />
                     <HUDInput
                       label="Volatile Assets (Equity/Crypto)"
                       type="number"
+                      min={0}
                       value={profile.mutualFunds}
-                      onChange={v => updateProfile({ mutualFunds: Number(v) })}
-                      placeholder="MF, stocks, crypto"
+                      onChange={v => updateProfile({ mutualFunds: parseNumericInput(v) })}
+                      placeholder="0"
+                      presets={ZERO_PRESET}
+                      onPresetSelect={v => updateProfile({ mutualFunds: v })}
                     />
                     <HUDInput
                       label="Stable Reserves (FD/Gold)"
                       type="number"
+                      min={0}
                       value={profile.fixedDeposits}
-                      onChange={v => updateProfile({ fixedDeposits: Number(v) })}
-                      placeholder="FD, PPF, gold"
+                      onChange={v => updateProfile({ fixedDeposits: parseNumericInput(v) })}
+                      placeholder="0"
+                      presets={ZERO_PRESET}
+                      onPresetSelect={v => updateProfile({ fixedDeposits: v })}
                     />
                     <HUDInput
                       label="Net Inflow Monthly (Take-home)"
                       required
                       type="number"
+                      min={0}
                       value={profile.takeHomeIncome}
-                      onChange={v => updateProfile({ takeHomeIncome: Number(v) })}
-                      placeholder="Post-tax monthly income"
+                      onChange={v => updateProfile({ takeHomeIncome: parseNumericInput(v) })}
+                      placeholder="0"
+                      presets={ZERO_PRESET}
+                      onPresetSelect={v => updateProfile({ takeHomeIncome: v })}
                     />
                     <HUDInput
                       label="Burn Rate Monthly (Expenses)"
                       required
                       type="number"
+                      min={0}
                       value={profile.monthlyExpenses}
-                      onChange={v => updateProfile({ monthlyExpenses: Number(v) })}
-                      placeholder="Total monthly spend"
+                      onChange={v => updateProfile({ monthlyExpenses: parseNumericInput(v) })}
+                      placeholder="0"
                     />
 
                     {/* Founder-specific: Revenue in financials */}
@@ -636,20 +756,32 @@ export default function Wizard({
                         <div className="text-[9px] font-mono text-amber-500 uppercase tracking-widest mb-4">
                           // BUSINESS_FINANCIALS
                         </div>
-                        <div className="grid grid-cols-2 gap-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                           <HUDInput
                             label="Monthly Business Revenue"
                             type="number"
+                            min={0}
                             value={profile.monthlyRevenue}
-                            onChange={v => updateProfile({ monthlyRevenue: Number(v) })}
-                            placeholder="Gross monthly revenue"
+                            onChange={v => updateProfile({ monthlyRevenue: parseNumericInput(v) })}
+                            placeholder="0"
+                            presets={ZERO_PRESET}
+                            onPresetSelect={v => updateProfile({ monthlyRevenue: v })}
                           />
                           <HUDInput
                             label="Business Runway (Months)"
                             type="number"
+                            min={0}
                             value={profile.financialRunway}
-                            onChange={v => updateProfile({ financialRunway: Number(v) })}
-                            placeholder="Months of cash left"
+                            onChange={v => updateProfile({ financialRunway: parseNumericInput(v) })}
+                            placeholder="0"
+                            presets={RUNWAY_PRESETS}
+                            onPresetSelect={v => updateProfile({ financialRunway: v })}
+                            getRangeTag={v =>
+                              v === 0 ? "CRITICAL_ZERO" :
+                              v <= 3 ? "TIGHT_BUFFER" :
+                              v <= 6 ? "STANDARD_BUFFER" :
+                              v <= 12 ? "SOLID_RUNWAY" : "FORTIFIED"
+                            }
                           />
                         </div>
                       </div>
@@ -690,20 +822,28 @@ export default function Wizard({
                         ))}
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                       <HUDInput
                         label="Monthly EMI Payoff"
                         type="number"
+                        min={0}
                         value={profile.monthlyEmi}
-                        onChange={v => updateProfile({ monthlyEmi: Number(v) })}
-                        placeholder="Total EMI/mo"
+                        onChange={v => updateProfile({ monthlyEmi: parseNumericInput(v) })}
+                        placeholder="0"
+                        presets={ZERO_PRESET}
+                        onPresetSelect={v => updateProfile({ monthlyEmi: v })}
+                        getRangeTag={v => (v === 0 ? "DEBT_FREE_EMI" : "ACTIVE_EMI")}
                       />
                       <HUDInput
                         label="Total Outstanding Debt"
                         type="number"
+                        min={0}
                         value={profile.outstandingDebt}
-                        onChange={v => updateProfile({ outstandingDebt: Number(v) })}
-                        placeholder="Total principal"
+                        onChange={v => updateProfile({ outstandingDebt: parseNumericInput(v) })}
+                        placeholder="0"
+                        presets={ZERO_PRESET}
+                        onPresetSelect={v => updateProfile({ outstandingDebt: v })}
+                        getRangeTag={v => (v === 0 ? "ZERO_PRINCIPAL" : "ACTIVE_PRINCIPAL")}
                       />
                     </div>
                   </>
@@ -798,20 +938,33 @@ export default function Wizard({
                         </div>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                       <HUDInput
                         label="Monthly Loss Threshold"
                         type="number"
+                        min={0}
                         value={profile.riskTolerance}
-                        onChange={v => updateProfile({ riskTolerance: Number(v) })}
-                        placeholder="Max monthly loss cap"
+                        onChange={v => updateProfile({ riskTolerance: parseNumericInput(v) })}
+                        placeholder="0"
+                        presets={ZERO_PRESET}
+                        onPresetSelect={v => updateProfile({ riskTolerance: v })}
+                        getRangeTag={v => (v === 0 ? "ZERO_DRAWDOWN" : "LOSS_CAPPED")}
                       />
                       <HUDInput
                         label="Entropy Runway (Months)"
                         type="number"
+                        min={0}
                         value={profile.financialRunway}
-                        onChange={v => updateProfile({ financialRunway: Number(v) })}
-                        placeholder="Survival buffer months"
+                        onChange={v => updateProfile({ financialRunway: parseNumericInput(v) })}
+                        placeholder="0"
+                        presets={RUNWAY_PRESETS}
+                        onPresetSelect={v => updateProfile({ financialRunway: v })}
+                        getRangeTag={v =>
+                          v === 0 ? "CRITICAL_ZERO" :
+                          v <= 3 ? "TIGHT_BUFFER" :
+                          v <= 6 ? "STANDARD_BUFFER" :
+                          v <= 12 ? "SOLID_RUNWAY" : "FORTIFIED"
+                        }
                       />
                     </div>
                   </>
@@ -820,14 +973,20 @@ export default function Wizard({
                 {/* ── STEP 7: Constraints ── */}
                 {step === 7 && (
                   <>
-                    <div className="grid grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                       <HUDInput
                         label="Dependents"
                         type="number"
                         value={profile.dependents}
-                        onChange={v => updateProfile({ dependents: Number(v) })}
+                        onChange={v => updateProfile({ dependents: parseNumericInput(v) })}
                         placeholder="0"
                         min={0}
+                        presets={DEPENDENTS_PRESETS}
+                        onPresetSelect={v => updateProfile({ dependents: v })}
+                        getRangeTag={v =>
+                          v === 0 ? "ZERO_DEPENDENCY" :
+                          v <= 2 ? "MODERATE_LOAD" : "HIGH_RESPONSIBILITY"
+                        }
                       />
                       <HUDSelect
                         label="Geographic Elasticity"
@@ -900,7 +1059,20 @@ export default function Wizard({
 
 // ── HUD Components ───────────────────────────────────────────────────────────
 
-function HUDInput({ label, value, onChange, placeholder, type = "text", required, min, max }: {
+function HUDInput({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  required,
+  min,
+  max,
+  step,
+  presets,
+  onPresetSelect,
+  getRangeTag,
+}: {
   label: string;
   value?: any;
   onChange: (v: string) => void;
@@ -909,22 +1081,69 @@ function HUDInput({ label, value, onChange, placeholder, type = "text", required
   required?: boolean;
   min?: number;
   max?: number;
+  step?: number;
+  presets?: RangePreset[];
+  onPresetSelect?: (v: number) => void;
+  getRangeTag?: (v: number) => string;
 }) {
+  const hasNumericValue =
+    type === "number" &&
+    value !== undefined &&
+    value !== null &&
+    value !== "" &&
+    !Number.isNaN(Number(value));
+  const numericValue = hasNumericValue ? Number(value) : undefined;
+  const rangeTag =
+    numericValue !== undefined && getRangeTag ? getRangeTag(numericValue) : null;
+
   return (
     <div className="space-y-3 group">
-      <label className="text-[9px] uppercase font-mono text-slate-500 tracking-[0.2em] block group-focus-within:text-emerald-500 transition-colors">
-        {label}
-        {required && <span className="text-rose-500 ml-1">*</span>}
-      </label>
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-[9px] uppercase font-mono text-slate-500 tracking-[0.2em] block group-focus-within:text-emerald-500 transition-colors">
+          {label}
+          {required && <span className="text-rose-500 ml-1">*</span>}
+        </label>
+        {rangeTag && (
+          <span className="text-[8px] font-mono text-emerald-500/80 uppercase tracking-widest">
+            // {rangeTag}
+          </span>
+        )}
+      </div>
       <input
         type={type}
-        value={value || ""}
+        value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         min={min}
         max={max}
+        step={step}
         className="w-full bg-[#0A0A0B] border-geom border-white/10 focus:border-emerald-500/50 p-5 text-sm text-white placeholder:text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500/10 transition-all font-mono"
       />
+      {presets && presets.length > 0 && onPresetSelect && (
+        <div className="flex flex-wrap gap-1.5 pt-0.5">
+          {presets.map((preset) => {
+            const isActive =
+              numericValue !== undefined &&
+              numericValue >= preset.min &&
+              numericValue <= preset.max;
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => onPresetSelect(preset.value)}
+                className={cn(
+                  "px-2.5 py-1 text-[8px] font-mono uppercase tracking-wider border transition-all",
+                  isActive
+                    ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-400 font-bold"
+                    : "bg-white/[0.03] border-white/10 text-slate-500 hover:border-emerald-500/30 hover:text-slate-300"
+                )}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

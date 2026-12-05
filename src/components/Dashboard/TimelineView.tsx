@@ -3,15 +3,35 @@ import { cn, formatCompactNumber } from "../../lib/utils";
 import { motion } from "motion/react";
 import { Shield, Sparkles, TrendingUp, Heart } from "lucide-react";
 
-export default function TimelineView({ profile, scenario }: { profile: UserProfile, scenario: Scenario }) {
+export default function TimelineView({
+  profile,
+  scenario,
+  onConfigureProfile,
+}: {
+  profile: UserProfile;
+  scenario?: Scenario;
+  onConfigureProfile?: () => void;
+}) {
   if (!scenario) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 border-geom border-white/5 bg-[#0F1115]">
-        <div className="w-12 h-12 border-2 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin mb-8" />
-        <div className="text-emerald-500 font-mono text-sm uppercase tracking-[0.4em] mb-4">CALIBRATING_SCENARIOS...</div>
-        <p className="text-slate-500 text-xs font-mono uppercase tracking-widest text-center max-w-md px-10 leading-relaxed italic">
-          ArshMind is currently simulating career-financial intersections. This process involves high-density vector mapping and may take 30-60 seconds.
+      <div className="flex flex-col items-center justify-center py-28 border-geom border-white/5 bg-[#0F1115] px-6 text-center">
+        <div className="w-12 h-12 border-2 border-emerald-500/30 flex items-center justify-center text-emerald-500 font-mono text-lg mb-6">
+          ◆
+        </div>
+        <div className="text-emerald-500 font-mono text-sm uppercase tracking-[0.35em] mb-3">
+          NO_ACTIVE_SCENARIOS
+        </div>
+        <p className="text-slate-500 text-xs font-mono uppercase tracking-widest max-w-md leading-relaxed mb-8">
+          No simulated trajectories are loaded for this profile yet. Complete your parameters and run the AI engine to generate your roadmap.
         </p>
+        {onConfigureProfile && (
+          <button
+            onClick={onConfigureProfile}
+            className="px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-[10px] uppercase tracking-[0.2em] transition-all"
+          >
+            [ CONFIGURE PROFILE &amp; ANALYZE ]
+          </button>
+        )}
       </div>
     );
   }

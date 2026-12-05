@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Particles from "./components/Particles";
 import { UserProfile, Scenario, ScenarioSettings } from "./types";
@@ -91,6 +91,12 @@ export default function App() {
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     return (localStorage.getItem("theme") as "dark" | "light") || "dark";
   });
+  const viewRef = useRef<View>("LANDING");
+  const authResolutionRef = useRef<{ uid: string; promise: Promise<void> } | null>(null);
+
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -147,6 +153,91 @@ export default function App() {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
+  /**
+   * Load the authenticated user's profile, settings, and scenarios from Firestore
+   * and transition from LANDING/BOOT (or initial load) to the proper screen.
+   * Deduplicated per uid so onAuthStateChanged and BootScreen.onComplete never race.
+   */
+  const resolveUserSession = async (u: User, forceRoute = false) => {
+    if (authResolutionRef.current?.uid === u.uid) {
+      return authResolutionRef.current.promise;
+    }
+
+    const promise = (async () => {
+      const uId = u.uid;
+      const profilePath = `users/${uId}`;
+      let targetView: View = "CHARACTER_SELECT";
+
+      try {
+        const docRef = doc(db, "users", uId);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data() as UserProfile;
+          setProfile(data);
+
+          // Load settings
+          const settingsPath = `users/${uId}/settings/current`;
+          let loadedSettings: Partial<ScenarioSettings> = {};
+          try {
+            const settingsRef = doc(db, "users", uId, "settings", "current");
+            const settingsSnap = await getDoc(settingsRef);
+            if (settingsSnap.exists()) {
+              loadedSettings = settingsSnap.data() as ScenarioSettings;
+              setSettings(prev => ({ ...prev, ...loadedSettings }));
+            }
+          } catch (err) {
+            handleFirestoreError(err, OperationType.GET, settingsPath);
+          }
+
+          // Load scenarios
+          const scenariosPath = `users/${uId}/scenarios/latest`;
+          let loadedScenarios: Scenario[] = [];
+          try {
+            const scenariosRef = doc(db, "users", uId, "scenarios", "latest");
+            const scenariosSnap = await getDoc(scenariosRef);
+            if (scenariosSnap.exists()) {
+              loadedScenarios = scenariosSnap.data().scenarios || [];
+              setScenarios(loadedScenarios);
+              if (loadedScenarios.length > 0 && !loadedSettings.activeScenarioId) {
+                setSettings(prev => ({ ...prev, activeScenarioId: loadedScenarios[0].id }));
+              }
+            }
+          } catch (err) {
+            handleFirestoreError(err, OperationType.GET, scenariosPath);
+          }
+
+          if (loadedScenarios.length > 0) {
+            targetView = "DASHBOARD";
+          } else if (data.name) {
+            targetView = "WIZARD";
+          } else {
+            targetView = "CHARACTER_SELECT";
+          }
+        } else {
+          targetView = "CHARACTER_SELECT";
+        }
+      } catch (err) {
+        try {
+          handleFirestoreError(err, OperationType.GET, profilePath);
+        } catch (e) {
+          console.error("Non-blocking profile fetch error:", e);
+        }
+        targetView = "CHARACTER_SELECT";
+      }
+
+      if (forceRoute || viewRef.current === "LANDING" || viewRef.current === "BOOT") {
+        setView(targetView);
+      }
+    })().finally(() => {
+      if (authResolutionRef.current?.uid === u.uid) {
+        authResolutionRef.current = null;
+      }
+    });
+
+    authResolutionRef.current = { uid: u.uid, promise };
+    return promise;
+  };
+
   useEffect(() => {
     const testConnection = async () => {
       try {
@@ -159,68 +250,17 @@ export default function App() {
     };
     testConnection();
 
+    let isInitialAuthCheck = true;
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (u) {
         // Persist known user for smart T&C skip
         saveKnownUser(u.email ?? u.uid);
-        const uId = u.uid;
-        const profilePath = `users/${uId}`;
-        try {
-          const docRef = doc(db, "users", uId);
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            const data = docSnap.data() as UserProfile;
-            setProfile(data);
-
-            // Load settings
-            const settingsPath = `users/${uId}/settings/current`;
-            try {
-              const settingsRef = doc(db, "users", uId, "settings", "current");
-              const settingsSnap = await getDoc(settingsRef);
-              if (settingsSnap.exists()) {
-                const loadedSettings = settingsSnap.data() as ScenarioSettings;
-                setSettings(prev => ({ ...prev, ...loadedSettings }));
-              }
-            } catch (err) {
-              handleFirestoreError(err, OperationType.GET, settingsPath);
-            }
-
-            // Load scenarios
-            const scenariosPath = `users/${uId}/scenarios/latest`;
-            let loadedScenarios: Scenario[] = [];
-            try {
-              const scenariosRef = doc(db, "users", uId, "scenarios", "latest");
-              const scenariosSnap = await getDoc(scenariosRef);
-              if (scenariosSnap.exists()) {
-                loadedScenarios = scenariosSnap.data().scenarios || [];
-                setScenarios(loadedScenarios);
-              }
-            } catch (err) {
-              handleFirestoreError(err, OperationType.GET, scenariosPath);
-            }
-
-            if (loadedScenarios.length > 0) {
-              setView("DASHBOARD");
-            } else if (data.name) {
-              setView("DASHBOARD");
-            } else {
-              setView("CHARACTER_SELECT");
-            }
-          } else {
-            setView("CHARACTER_SELECT");
-          }
-        } catch (err) {
-          try {
-            handleFirestoreError(err, OperationType.GET, profilePath);
-          } catch (e) {
-            console.error("Non-blocking profile fetch error:", e);
-          }
-          setView("CHARACTER_SELECT");
-        }
+        await resolveUserSession(u, isInitialAuthCheck);
       } else {
         setView("LANDING");
       }
+      isInitialAuthCheck = false;
       setIsLoading(false);
     });
     return unsub;
@@ -632,19 +672,7 @@ export default function App() {
               onComplete={async () => {
                 const currentUser = user || auth.currentUser;
                 if (currentUser) {
-                  const docRef = doc(db, "users", currentUser.uid);
-                  const docSnap = await getDoc(docRef);
-                  if (docSnap.exists()) setProfile(docSnap.data() as UserProfile);
-                  const scenariosSnap = await getDoc(
-                    doc(db, "users", currentUser.uid, "scenarios", "latest")
-                  );
-                  if (scenariosSnap.exists()) {
-                    const saved = scenariosSnap.data().scenarios || [];
-                    setScenarios(saved);
-                    if (saved.length > 0)
-                      setSettings(prev => ({ ...prev, activeScenarioId: saved[0].id }));
-                  }
-                  setView("DASHBOARD");
+                  await resolveUserSession(currentUser, false);
                 } else {
                   setView("CHARACTER_SELECT");
                 }
