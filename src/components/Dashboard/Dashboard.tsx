@@ -8,6 +8,7 @@ import FinancialProjections from "./FinancialProjections";
 import ActionPlan from "./ActionPlan";
 import ComparePaths from "./ComparePaths";
 import ProUpgrade from "./ProUpgrade";
+import ProfileDialog from "./ProfileDialog";
 import { Menu, Calendar, Search, TrendingUp, CheckSquare, BarChart2, Sun, Moon, Sparkles } from "lucide-react";
 
 export default function Dashboard({
@@ -47,12 +48,13 @@ export default function Dashboard({
   onToggleTheme: () => void;
   userEmail: string;
 }) {
-  const [activeTab, setActiveTab] = useState("timeline");
+  const [activeTab, setActiveTab] = useState("scenarios");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const TABS = [
-    { id: "timeline", label: "Timeline", icon: Calendar },
     { id: "scenarios", label: "Scenarios", icon: Search },
+    { id: "timeline", label: "Timeline", icon: Calendar },
     { id: "action", label: "Action Plan", icon: CheckSquare },
     { id: "financials", label: "Financials", icon: TrendingUp },
     { id: "compare", label: "Compare", icon: BarChart2 },
@@ -110,9 +112,14 @@ export default function Dashboard({
             >
               {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
             </button>
-            <div className="w-8 h-8 bg-white/5 rounded-none border-geom border-white/10 flex items-center justify-center text-[10px] font-mono font-bold text-white uppercase">
-              {profile.name?.[0]}
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsProfileOpen(true)}
+              title="Open Profile Details"
+              className="w-8 h-8 hud-clickable-pill flex items-center justify-center text-[10px] font-mono font-bold text-white uppercase"
+            >
+              {profile.name?.[0] || "U"}
+            </button>
           </div>
         </header>
 
@@ -170,6 +177,15 @@ export default function Dashboard({
             />
           )}
         </div>
+
+        {/* Profile Mini Dialog */}
+        <ProfileDialog
+          open={isProfileOpen}
+          onClose={() => setIsProfileOpen(false)}
+          profile={profile}
+          userEmail={userEmail}
+          onSave={onUpdateProfile}
+        />
 
         {/* Mobile Bottom Nav */}
         <nav className="lg:hidden h-20 border-t border-white/5 bg-black/90 backdrop-blur-md flex items-center justify-around fixed w-full bottom-0 z-30 pb-4">
