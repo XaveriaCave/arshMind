@@ -790,6 +790,111 @@ html.light .border-t-emerald-500 {
   border-width: 2px;
 }
 
+/* ── Clickable elevated cards & pills (dark + light themes) ──────────────── */
+.hud-clickable-card {
+  border-radius: 0.625rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background-color: #13161c;
+  box-shadow:
+    0 8px 20px -4px rgba(0, 0, 0, 0.75),
+    0 2px 6px -1px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.hud-clickable-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(16, 185, 129, 0.5);
+  box-shadow:
+    0 14px 28px -6px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(16, 185, 129, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.hud-clickable-card-active {
+  border-color: rgba(16, 185, 129, 0.6);
+  box-shadow:
+    0 12px 28px -4px rgba(0, 0, 0, 0.8),
+    0 0 22px rgba(16, 185, 129, 0.18),
+    inset 0 1px 0 rgba(16, 185, 129, 0.15);
+}
+
+html.light .hud-clickable-card {
+  background-color: #ffffff !important;
+  border-color: #94a3b8;
+  box-shadow:
+    0 6px 18px -3px rgba(15, 23, 42, 0.14),
+    0 2px 6px -1px rgba(15, 23, 42, 0.08);
+}
+
+html.light .hud-clickable-card:hover {
+  border-color: #059669;
+  box-shadow:
+    0 12px 26px -4px rgba(15, 23, 42, 0.18),
+    0 4px 12px -2px rgba(5, 150, 105, 0.16);
+}
+
+html.light .hud-clickable-card-active {
+  border-color: #059669;
+  box-shadow:
+    0 10px 24px -4px rgba(5, 150, 105, 0.22),
+    0 3px 8px -2px rgba(15, 23, 42, 0.12);
+}
+
+.hud-clickable-pill {
+  border-radius: 0.5rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.04);
+  box-shadow:
+    0 3px 8px -1px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hud-clickable-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow:
+    0 6px 14px -2px rgba(0, 0, 0, 0.75),
+    0 0 10px rgba(16, 185, 129, 0.12);
+}
+
+.hud-clickable-pill:active {
+  transform: translateY(0);
+}
+
+.hud-clickable-pill-active {
+  border-color: currentColor;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow:
+    0 4px 12px -2px rgba(0, 0, 0, 0.65),
+    0 0 10px color-mix(in srgb, currentColor 20%, transparent);
+}
+
+html.light .hud-clickable-pill {
+  background-color: #ffffff;
+  border-color: #94a3b8;
+  box-shadow:
+    0 2px 6px -1px rgba(15, 23, 42, 0.12),
+    0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+html.light .hud-clickable-pill:hover {
+  border-color: #059669;
+  box-shadow:
+    0 5px 12px -2px rgba(15, 23, 42, 0.16),
+    0 2px 6px -1px rgba(5, 150, 105, 0.14);
+}
+
+html.light .hud-clickable-pill-active {
+  border-color: currentColor;
+  background-color: color-mix(in srgb, currentColor 12%, #ffffff);
+  box-shadow:
+    0 4px 10px -2px rgba(15, 23, 42, 0.14),
+    0 0 8px color-mix(in srgb, currentColor 18%, transparent);
+}
+
 .border-2 {
   border-style: var(--tw-border-style);
   border-width: 4px;

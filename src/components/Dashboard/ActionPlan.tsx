@@ -105,7 +105,7 @@ function TaskCard({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "border-geom transition-all duration-300 group",
+        "border-[2px] transition-all duration-300 group",
         done
           ? "border-emerald-500/30 bg-emerald-500/[0.03]"
           : "border-white/10 bg-[#0F1115] hover:border-white/20"
@@ -418,7 +418,7 @@ export default function ActionPlan({
           <button
             onClick={handleInitialize}
             disabled={saving}
-            className="shrink-0 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-mono font-bold text-[10px] uppercase tracking-[0.2em] transition-all flex items-center gap-2"
+            className="shrink-0 px-8 py-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-mono font-bold text-[10px] uppercase tracking-[0.2em] transition-all flex items-center gap-2 shadow-[0_6px_18px_rgba(16,185,129,0.28)] cursor-pointer"
           >
             <Rocket size={12} />
             {saving ? "Initializing..." : "Initialize Vector"}
@@ -433,17 +433,17 @@ export default function ActionPlan({
           {!profile.isPro ? (
             <button
               onClick={onNavigateToUpgrade}
-              className="px-5 py-2.5 border-geom border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10 text-amber-400 font-mono text-[9px] uppercase tracking-widest transition-all flex items-center gap-2"
+              className="px-5 py-2.5 hud-clickable-pill text-amber-500 font-mono text-[9px] uppercase tracking-widest flex items-center gap-2"
             >
               <Zap size={10} /> Unlock Pro
             </button>
           ) : (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {scenarios.filter(s => s.id !== activeScenarioId).map(s => (
                 <button
                   key={s.id}
                   onClick={() => setConfirmSwitch(s.id)}
-                  className="px-4 py-2 border-geom border-white/10 hover:border-emerald-500/40 text-slate-500 hover:text-emerald-400 font-mono text-[9px] uppercase tracking-widest transition-all flex items-center gap-2"
+                  className="px-4 py-2 hud-clickable-pill text-slate-500 hover:text-emerald-500 font-mono text-[9px] uppercase tracking-widest flex items-center gap-2"
                 >
                   {getScenarioIcon(s.id)} {s.title}
                 </button>
@@ -462,10 +462,10 @@ export default function ActionPlan({
             key={p}
             onClick={() => setFilterPhase(filterPhase === p ? null : p)}
             className={cn(
-              "px-3 py-1.5 text-[8px] font-mono uppercase tracking-widest border-geom transition-all",
+              "px-3.5 py-2 text-[8px] font-mono uppercase tracking-widest hud-clickable-pill",
               filterPhase === p
-                ? `${PHASE_META[p].colorText} border-current bg-current/5`
-                : "text-slate-600 border-white/10 hover:border-white/20"
+                ? `${PHASE_META[p].colorText} hud-clickable-pill-active font-bold`
+                : "text-slate-600"
             )}
           >
             {PHASE_META[p].label}
@@ -481,10 +481,10 @@ export default function ActionPlan({
               key={cat}
               onClick={() => setFilterCat(filterCat === cat ? null : cat)}
               className={cn(
-                "px-3 py-1.5 text-[8px] font-mono uppercase tracking-widest border-geom transition-all flex items-center gap-1.5",
+                "px-3.5 py-2 text-[8px] font-mono uppercase tracking-widest hud-clickable-pill flex items-center gap-1.5",
                 filterCat === cat
-                  ? `${c.text} ${c.border} ${c.bg}`
-                  : "text-slate-600 border-white/10 hover:border-white/20"
+                  ? `${c.text} hud-clickable-pill-active font-bold`
+                  : "text-slate-600"
               )}
             >
               {getCategoryIcon(cat, 9)}{cat}
@@ -497,10 +497,10 @@ export default function ActionPlan({
         <button
           onClick={() => setPendingOnly(v => !v)}
           className={cn(
-            "px-3 py-1.5 text-[8px] font-mono uppercase tracking-widest border-geom transition-all flex items-center gap-1.5",
+            "px-3.5 py-2 text-[8px] font-mono uppercase tracking-widest hud-clickable-pill flex items-center gap-1.5",
             pendingOnly
-              ? "text-amber-400 border-amber-500/30 bg-amber-500/5"
-              : "text-slate-600 border-white/10 hover:border-white/20"
+              ? "text-amber-500 hud-clickable-pill-active font-bold"
+              : "text-slate-600"
           )}
         >
           <Circle size={9} /> Pending only
