@@ -106,7 +106,7 @@ export default function ScenarioExplorer({
 
    return (
       <div className="space-y-16">
-         <header className="border-l-2 border-emerald-500 pl-8 pb-4">
+         <header className="border-l-4 border-emerald-500 pl-8 pb-4">
             <h2 className="text-3xl font-bold text-white uppercase tracking-tighter mb-2">Scenario Engine</h2>
             <p className="text-slate-500 text-[10px] font-mono tracking-[0.3em] uppercase">
                Simulating 6 AI-modeled future trajectories for your profile
@@ -122,12 +122,12 @@ export default function ScenarioExplorer({
                   onMouseLeave={() => setHoveredId(null)}
                   onClick={() => setExpandedId(expandedId === s.id ? null : s.id)}
                   className={cn(
-                     "cursor-pointer p-8 bg-[#0F1115] border-geom transition-all duration-500 relative group overflow-hidden",
+                     "cursor-pointer p-8 hud-clickable-card relative group overflow-hidden",
                      expandedId === s.id
-                        ? "border-emerald-500/50 bg-emerald-500/5 shadow-[0_10px_40px_rgba(16,185,129,0.1)]"
+                        ? "hud-clickable-card-active"
                         : activeScenarioId === s.id
-                           ? "border-emerald-500/30 bg-emerald-500/[0.02]"
-                           : "border-white/5 hover:border-white/10 hover:bg-white/[0.02]"
+                           ? "border-emerald-500/40"
+                           : ""
                   )}
                >
                   {activeScenarioId === s.id && (
@@ -141,7 +141,7 @@ export default function ScenarioExplorer({
                      </div>
                      <div className="flex flex-col items-end">
                         <span className={cn(
-                           "text-[8px] font-mono font-bold px-2 py-0.5 border-geom uppercase mb-2 tracking-widest",
+                           "text-[8px] font-mono font-bold px-2 py-0.5 border uppercase mb-2 tracking-widest",
                            s.risk === "High" ? "text-rose-500 border-rose-500/20 bg-rose-500/5" :
                               s.risk === "Medium" ? "text-amber-500 border-amber-500/20 bg-amber-500/5" :
                                  "text-emerald-500 border-emerald-500/20 bg-emerald-500/5"
@@ -344,7 +344,7 @@ export default function ScenarioExplorer({
                                                 key={idx}
                                                 type="button"
                                                 onClick={() => setPendingRestore(prevPath)}
-                                                className="p-4 bg-black/40 hover:bg-amber-500/[0.04] border border-white/5 hover:border-amber-500/30 text-left font-mono transition-all group duration-300 flex flex-col justify-between min-h-[70px] pointer-events-auto cursor-pointer"
+                                                className="p-4 hud-clickable-pill text-left font-mono group flex flex-col justify-between min-h-[70px] pointer-events-auto"
                                              >
                                                 <div className="text-[10px] text-white flex justify-between w-full font-bold">
                                                    <span>v{s.history!.length - idx} // RESTORE VECTOR</span>
