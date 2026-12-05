@@ -53,8 +53,8 @@ export default function Dashboard({
   const TABS = [
     { id: "timeline", label: "Timeline", icon: Calendar },
     { id: "scenarios", label: "Scenarios", icon: Search },
-    { id: "financials", label: "Financials", icon: TrendingUp },
     { id: "action", label: "Action Plan", icon: CheckSquare },
+    { id: "financials", label: "Financials", icon: TrendingUp },
     { id: "compare", label: "Compare", icon: BarChart2 },
     { id: "pro-upgrade", label: "Pro Upgrade", icon: Sparkles },
   ];

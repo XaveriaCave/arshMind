@@ -19,7 +19,9 @@
   }
 
   .border-geom {
-    @apply border-slate-800;
+    border-style: solid;
+    border-width: 2px;
+    @apply border-slate-700;
   }
 
   .accent-emerald {
@@ -445,15 +447,16 @@ html.light .bg-\[\#0F1115\] {
 }
 
 html.light .border-geom {
-  border-color: #e2e8f0 !important;
+  border-color: #94a3b8 !important;
+  border-width: 2px !important;
 }
 
 html.light .border-white\/5 {
-  border-color: #e2e8f0 !important;
+  border-color: #94a3b8 !important;
 }
 
 html.light .border-white\/10 {
-  border-color: #cbd5e1 !important;
+  border-color: #64748b !important;
 }
 
 html.light .text-slate-300 {
@@ -780,6 +783,11 @@ html.light .border-t-emerald-500 {
   .arshmind-top {
     margin-top: 30px;
   }
+}
+
+.border-geom {
+  border-style: solid;
+  border-width: 2px;
 }
 
 .border-2 {
