@@ -790,6 +790,25 @@ html.light .border-t-emerald-500 {
   border-width: 2px;
 }
 
+/* ── Elevated display cards (dark + light themes) ───────────────────────── */
+.hud-elevated-card {
+  border-radius: 0.625rem;
+  border-width: 1.5px;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 8px 20px -4px rgba(0, 0, 0, 0.7),
+    0 2px 6px -1px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+html.light .hud-elevated-card {
+  border-color: #94a3b8;
+  box-shadow:
+    0 6px 18px -3px rgba(15, 23, 42, 0.14),
+    0 2px 6px -1px rgba(15, 23, 42, 0.08);
+}
+
 /* ── Clickable elevated cards & pills (dark + light themes) ──────────────── */
 .hud-clickable-card {
   border-radius: 0.625rem;

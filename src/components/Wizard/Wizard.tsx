@@ -1117,7 +1117,7 @@ function HUDInput({
         min={min}
         max={max}
         step={step}
-        className="w-full bg-[#0A0A0B] border-geom border-white/10 focus:border-emerald-500/50 p-5 text-sm text-white placeholder:text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500/10 transition-all font-mono"
+        className="w-full bg-[#0A0A0B] border-geom border-white/10 focus:border-emerald-500/50 p-3 text-sm text-white placeholder:text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500/10 transition-all font-mono"
       />
       {presets && presets.length > 0 && onPresetSelect && (
         <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -1165,7 +1165,7 @@ function HUDSelect({ label, options, value, onChange, required }: {
         <select
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full bg-[#0A0A0B] border-geom border-white/10 focus:border-emerald-500/50 p-5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-emerald-500/10 transition-all font-mono appearance-none cursor-pointer pr-12"
+          className="w-full bg-[#0A0A0B] border-geom border-white/10 focus:border-emerald-500/50 p-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-emerald-500/10 transition-all font-mono appearance-none cursor-pointer pr-12"
         >
           <option value="" disabled className="bg-black text-slate-500">SELECT PARAMETER</option>
           {options.map((opt: string) => (
