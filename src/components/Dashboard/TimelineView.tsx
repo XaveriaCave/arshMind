@@ -131,7 +131,7 @@ function MilestoneCard({ milestone, likelihood }: { milestone: any, likelihood: 
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ scale: 1.02 }}
-      className={cn("p-6 border-geom relative overflow-hidden group transition-all duration-300", getColorClass())}
+      className={cn("p-6 border-[2px] hud-elevated-card relative overflow-hidden group transition-all duration-300", getColorClass())}
     >
       <div className="absolute top-0 right-0 w-8 h-8 opacity-20" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 0)', backgroundColor: 'currentColor' }} />
 
@@ -166,16 +166,16 @@ function GoalWindowCard({ goalId, scenario }: { goalId: string, scenario: Scenar
 
   return (
     <div className={cn(
-      "p-6 border-geom bg-[#0F1115] transition-all duration-500 hover:y-[-4px]",
-      isHard ? "border-rose-900/40 hover:border-rose-500/40" :
-        isStretch ? "border-amber-900/40 hover:border-amber-500/40" : "border-emerald-900/40 hover:border-emerald-500/40"
+      "p-6 hud-elevated-card bg-[#0F1115] transition-all duration-300",
+      isHard ? "border-rose-500/35" :
+        isStretch ? "border-amber-500/35" : "border-emerald-500/35"
     )}>
       <div className="flex justify-between items-start mb-6">
-        <div className="w-12 h-12 bg-black/40 border border-white/5 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+        <div className="w-12 h-12 bg-black/40 border border-white/10 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
           {goalId === "home" ? "🏠" : goalId === "car" ? "🚗" : "🎯"}
         </div>
         <span className={cn(
-          "text-[8px] font-mono font-bold px-2 py-0.5 border-geom uppercase tracking-widest",
+          "text-[8px] font-mono font-bold px-2 py-0.5 border uppercase tracking-widest",
           isHard ? "text-rose-500 border-rose-500/20 bg-rose-500/5" :
             isStretch ? "text-amber-500 border-amber-500/20 bg-amber-500/5" : "text-emerald-500 border-emerald-500/20 bg-emerald-500/5"
         )}>
