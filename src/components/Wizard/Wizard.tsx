@@ -915,10 +915,10 @@ export default function Wizard({
                             key={level}
                             onClick={() => updateProfile({ riskLevel: level })}
                             className={cn(
-                              "flex-1 py-4 text-[10px] font-mono font-bold uppercase border-geom transition-all duration-500",
+                              "flex-1 p-3 text-[10px] font-mono font-bold uppercase border-[2px] transition-all duration-300",
                               profile.riskLevel === level
                                 ? "bg-emerald-500 text-black border-emerald-400"
-                                : "bg-white/5 border-white/5 text-slate-500 hover:border-white/10"
+                                : "bg-white/5 border-white/10 text-slate-500 hover:border-white/20"
                             )}
                           >
                             {level}
@@ -1021,7 +1021,7 @@ export default function Wizard({
                         Entropy Parameters (Additional Notes)
                       </label>
                       <textarea
-                        className="w-full bg-[#0A0A0B] border-geom border-white/10 focus:border-emerald-500/50 p-6 text-sm text-white focus:outline-none focus:ring-1 focus:ring-emerald-500/10 transition-all font-mono leading-relaxed"
+                        className="w-full bg-[#0A0A0B] border-geom border-white/10 focus:border-emerald-500/50 p-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-emerald-500/10 transition-all font-mono leading-relaxed"
                         rows={5}
                         placeholder="ADDITIONAL SYSTEM PARAMETERS OR CONSTRAINTS..."
                         value={profile.extraContext || ""}
@@ -1035,17 +1035,17 @@ export default function Wizard({
             </motion.div>
           </AnimatePresence>
 
-          <footer className="mt-16 pt-10 border-t border-white/5 flex justify-between gap-6">
+          <footer className="mt-10 pt-6 border-t border-white/5 flex justify-between gap-4">
             <button
               onClick={prev}
-              className="px-10 py-4 border-geom border-white/10 text-slate-500 flex items-center gap-3 hover:border-white/20 hover:text-white transition-all uppercase text-[10px] font-mono tracking-widest"
+              className="px-6 py-3 border-geom border-white/10 text-slate-500 flex items-center gap-2.5 hover:border-white/20 hover:text-white transition-all uppercase text-[10px] font-mono tracking-widest cursor-pointer"
             >
               <ChevronLeft size={14} />
               <span>Reverse</span>
             </button>
             <button
               onClick={next}
-              className="px-14 py-4 bg-emerald-500 text-black font-bold flex items-center gap-3 hover:bg-emerald-400 transition-all uppercase text-[10px] font-mono tracking-[0.2em] shadow-[0_10px_40px_rgba(16,185,129,0.2)] border-geom border-emerald-400"
+              className="px-8 py-3 bg-emerald-500 text-black font-bold flex items-center gap-2.5 hover:bg-emerald-400 transition-all uppercase text-[10px] font-mono tracking-[0.2em] shadow-[0_10px_40px_rgba(16,185,129,0.2)] border-geom border-emerald-400 cursor-pointer"
             >
               <span>{step === 7 ? "Analyze Engine" : "Proceed"}</span>
               <ChevronRight size={14} />
@@ -1201,10 +1201,10 @@ function HUDToggleGroup({ label, options, value, onChange, required }: {
             key={opt}
             onClick={() => onChange(opt)}
             className={cn(
-              "px-5 py-3 text-[9px] font-mono font-bold uppercase border-geom transition-all duration-500",
+              "px-4 py-3 text-[9px] font-mono font-bold uppercase border-[2px] transition-all duration-300 cursor-pointer",
               value === opt
                 ? "bg-emerald-500 text-black border-emerald-400 shadow-[0_5px_20px_rgba(16,185,129,0.15)]"
-                : "bg-white/5 border-white/5 text-slate-500 hover:border-white/10 hover:text-slate-300"
+                : "bg-white/5 border-white/10 text-slate-500 hover:border-white/20 hover:text-slate-300"
             )}
           >
             {opt}
@@ -1224,8 +1224,8 @@ function HUDToggle({ active, onClick, label }: {
     <button
       onClick={onClick}
       className={cn(
-        "px-4 py-4 text-[10px] font-mono font-bold uppercase border-geom transition-all duration-500 text-left relative group",
-        active ? "bg-emerald-500 text-black border-emerald-400" : "bg-white/5 border-white/5 text-slate-500 hover:border-white/10"
+        "p-3 text-[10px] font-mono font-bold uppercase border-[2px] transition-all duration-300 text-left relative group cursor-pointer",
+        active ? "bg-emerald-500 text-black border-emerald-400" : "bg-white/5 border-white/10 text-slate-500 hover:border-white/20"
       )}
     >
       <span className="relative z-10">{label}</span>
